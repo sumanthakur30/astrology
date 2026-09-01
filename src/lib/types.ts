@@ -128,10 +128,20 @@ export interface KundliRequest {
   createdAt: string;
 }
 
+export interface GalleryImage {
+  id: string;
+  src: string;
+  caption: string;
+  captionHi?: string;
+  published: boolean;
+  createdAt: string;
+}
+
 export interface PublicPayload {
   settings: SiteSettings;
   pandit: PanditProfile;
   services: ServiceItem[];
   testimonials: Testimonial[];
   articles: Article[];
+  gallery?: GalleryImage[];
 }

@@ -30,6 +30,7 @@ export function Footer({ settings, locale }: { settings: SiteSettings; locale: L
             <li><Link href="/consultation">{m.book}</Link></li>
             <li><Link href="/puja">{m.navPuja}</Link></li>
             <li><Link href="/articles">{m.navArticles}</Link></li>
+            <li><Link href="/gallery">{m.navGallery}</Link></li>
             <li><Link href="/faq">{m.faqNav}</Link></li>
             <li><Link href="/contact">{m.navContact}</Link></li>
           </ul>

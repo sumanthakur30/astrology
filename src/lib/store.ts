@@ -8,6 +8,7 @@ import type {
   ServiceItem,
   SiteSettings,
   Testimonial,
+  GalleryImage,
 } from "./types";
 
 const DATA = path.join(process.cwd(), "data");
@@ -113,6 +114,14 @@ export async function getAppointments(): Promise<Appointment[]> {
 
 export async function saveAppointments(items: Appointment[]): Promise<void> {
   await writeJson("appointments.json", items);
+}
+
+export async function getGallery(): Promise<GalleryImage[]> {
+  return readJson<GalleryImage[]>("gallery.json", []);
+}
+
+export async function saveGallery(items: GalleryImage[]): Promise<void> {
+  await writeJson("gallery.json", items);
 }
 
 export async function getKundliRequests(): Promise<KundliRequest[]> {

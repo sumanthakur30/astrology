@@ -5,11 +5,13 @@ import {
   getArticles,
   getKundliRequests,
   getPandit,
+  getGallery,
   getServices,
   getSettings,
   getTestimonials,
   saveAppointments,
   saveArticles,
+  saveGallery,
   saveKundliRequests,
   savePandit,
   saveServices,
@@ -22,7 +24,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const denied = await requireAdmin();
   if (denied) return denied;
-  const [settings, pandit, services, testimonials, articles, appointments, kundli] =
+  const [settings, pandit, services, testimonials, articles, appointments, kundli, gallery] =
     await Promise.all([
       getSettings(),
       getPandit(),
@@ -31,6 +33,7 @@ export async function GET() {
       getArticles(),
       getAppointments(),
       getKundliRequests(),
+      getGallery(),
     ]);
   return NextResponse.json({
     settings,
@@ -40,6 +43,7 @@ export async function GET() {
     articles,
     appointments,
     kundli,
+    gallery,
   });
 }
 
@@ -70,6 +74,9 @@ export async function PUT(req: Request) {
       break;
     case "kundli":
       await saveKundliRequests(value);
+      break;
+    case "gallery":
+      await saveGallery(value);
       break;
     default:
       return NextResponse.json({ error: "Unknown key" }, { status: 400 });

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { enqueue } from "@/lib/integration/outbox";
 import {
   getAppointments,
   getServices,
@@ -40,6 +41,25 @@ export async function POST(req: Request) {
   const all = await getAppointments();
   all.unshift(item);
   await saveAppointments(all);
+  await enqueue("booking.upsert", {
+    name: item.name,
+    mobile: item.mobile,
+    email: item.email,
+    date_of_birth: item.dob,
+    time_of_birth: item.birthTime,
+    birth_place: item.birthPlace,
+    service_id: item.serviceId,
+    service_name: item.serviceName,
+    booking_date: item.date,
+    booking_time: item.time,
+    mode: item.mode,
+    payment_status: item.paymentStatus,
+    concern: item.concern,
+    external_customer_id: `JHA-CUST-${item.mobile}`,
+    external_booking_id: item.id,
+    external_kundli_id: item.dob ? item.id : undefined,
+    source: "jhaastro.com",
+  });
 
   const settings = await getSettings();
   const msg = `Namaste, meri booking confirm karein. Appointment ID: ${item.id}, ${item.serviceName}, ${item.date} ${item.time}.`;

@@ -15,7 +15,7 @@ import {
 } from "@/lib/i18n/copy";
 
 export function HomePage({ data, locale }: { data: PublicPayload; locale: Locale }) {
-  const { settings, pandit, services, testimonials, articles } = data;
+  const { settings, pandit, services, testimonials, articles, gallery = [] } = data;
   const m = t(locale);
   const wa = whatsappHref(settings.whatsapp, settings.whatsappPrefill);
   const jyotish = services.filter((s) => s.category === "jyotish").slice(0, 6);
@@ -250,6 +250,25 @@ export function HomePage({ data, locale }: { data: PublicPayload; locale: Locale
           ))}
         </div>
       </section>
+
+      {gallery.length ? (
+        <section className="container-ja py-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 className="font-serif text-3xl text-maroon">{m.galleryTitle}</h2>
+            <Link href="/gallery" className="text-sm font-bold text-maroon">
+              {m.navGallery} →
+            </Link>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+            {gallery.slice(0, 4).map((g) => (
+              <Link key={g.id} href="/gallery" className="card-ja overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={g.src} alt="" className="aspect-square w-full object-cover" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="container-ja py-6">
         <h2 className="font-serif text-3xl text-maroon">{m.reviews}</h2>

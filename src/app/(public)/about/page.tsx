@@ -23,7 +23,7 @@ export default async function AboutPage() {
     <>
       <PageHero title={m.aboutTitle} intro={about} />
       <section className="container-ja grid gap-8 py-8 md:grid-cols-[260px_1fr]">
-        <div className="photo-frame h-72">
+        <div className="photo-frame h-[26rem]">
           <div className="photo-frame-inner">
             {pandit.photoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element

@@ -10,8 +10,10 @@ import type {
   ServiceItem,
   SiteSettings,
   Testimonial,
+  GalleryImage,
 } from "@/lib/types";
 import { newClientId } from "./ids";
+import { GalleryForm } from "./GalleryForm";
 
 type Tab =
   | "profile"
@@ -20,6 +22,8 @@ type Tab =
   | "kundli"
   | "testimonials"
   | "blog"
+  | "gallery"
+  | "sync"
   | "settings";
 
 type Bundle = {
@@ -30,6 +34,7 @@ type Bundle = {
   articles: Article[];
   appointments: Appointment[];
   kundli: KundliRequest[];
+  gallery: GalleryImage[];
 };
 
 const TABS: { id: Tab; label: string }[] = [
@@ -39,6 +44,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "kundli", label: "Kundli Requests" },
   { id: "testimonials", label: "Testimonials" },
   { id: "blog", label: "Blog" },
+  { id: "gallery", label: "Gallery" },
+  { id: "sync", label: "SugamFlow sync" },
   { id: "settings", label: "Website Settings" },
 ];
 
@@ -76,6 +83,18 @@ export function AdminDesk() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-serif text-3xl">Admin</h1>
         <div className="flex gap-3">
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={async () => {
+              const res = await fetch("/api/admin/erp-sso", { method: "POST" });
+              if (!res.ok) return;
+              const j = await res.json();
+              window.open(j.url || "http://localhost:4200/astro", "_blank");
+            }}
+          >
+            SugamFlow ERP
+          </button>
           <Link href="/" className="btn-secondary">
             View site
           </Link>
@@ -175,6 +194,55 @@ export function AdminDesk() {
           }}
         />
       )}
+      {tab === "gallery" && (
+        <GalleryForm
+          items={data.gallery || []}
+          onSave={async (gallery) => {
+            await save("gallery", gallery);
+            setData({ ...data, gallery });
+            setMsg("Gallery saved");
+          }}
+          onReload={load}
+        />
+      )}
+      {tab === "sync" && <SyncPanel />}
+    </div>
+  );
+}
+
+function SyncPanel() {
+  const [items, setItems] = useState<{ id: string; eventType: string; status: string; lastError?: string; retryCount: number }[]>([]);
+  useEffect(() => {
+    fetch("/api/admin/outbox")
+      .then((r) => r.json())
+      .then((j) => setItems(j.items || []));
+  }, []);
+  return (
+    <div className="mt-6">
+      <p className="text-sm text-muted">
+        Kundli and booking submissions stay on this site even if SugamFlow is down. Failed rows retry automatically.
+        Set <code>SUGAMFLOW_JYOTISH_URL</code> and <code>JYOTISH_API_KEY</code> in the server env.
+      </p>
+      <button
+        type="button"
+        className="btn-secondary mt-3"
+        onClick={async () => {
+          const res = await fetch("/api/admin/outbox", { method: "POST" });
+          const j = await res.json();
+          setItems(j.items || []);
+        }}
+      >
+        Retry now
+      </button>
+      <ul className="mt-4 space-y-2 text-sm">
+        {items.map((i) => (
+          <li key={i.id} className="card-ja p-3">
+            {i.eventType} · {i.status} · retries {i.retryCount}
+            {i.lastError ? ` · ${i.lastError}` : ""}
+          </li>
+        ))}
+        {!items.length ? <li className="text-muted">No sync events yet.</li> : null}
+      </ul>
     </div>
   );
 }

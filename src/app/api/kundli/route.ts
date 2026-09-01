@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { enqueue } from "@/lib/integration/outbox";
 import { getKundliRequests, newId, saveKundliRequests } from "@/lib/store";
 import type { KundliRequest } from "@/lib/types";
 
@@ -26,6 +27,18 @@ export async function POST(req: Request) {
   const all = await getKundliRequests();
   all.unshift(item);
   await saveKundliRequests(all);
+  await enqueue("kundli.upsert", {
+    name: item.name,
+    mobile: item.mobile,
+    email: item.email,
+    date_of_birth: item.dob,
+    time_of_birth: item.birthTime,
+    birth_place: item.birthPlace,
+    external_customer_id: `JHA-CUST-${item.mobile}`,
+    external_person_id: item.id,
+    external_kundli_id: item.id,
+    source: "jhaastro.com",
+  });
   return NextResponse.json({
     request: item,
     message: "Your Kundli request has been received.",

@@ -21,6 +21,7 @@ export function Header({ settings, locale }: { settings: SiteSettings; locale: L
     { href: "/kundli", label: m.navKundli },
     { href: "/services", label: m.navServices },
     { href: "/articles", label: m.navArticles },
+    { href: "/gallery", label: m.navGallery },
     { href: "/contact", label: m.navContact },
   ];
 
