@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionary";
 import { telHref, whatsappHref } from "@/lib/whatsapp";
 import { LanguageToggle } from "@/components/i18n/LanguageToggle";
+import { StaffLogin } from "@/components/site/StaffLogin";
 
 export function Header({ settings, locale }: { settings: SiteSettings; locale: Locale }) {
   const [open, setOpen] = useState(false);
@@ -44,6 +45,7 @@ export function Header({ settings, locale }: { settings: SiteSettings; locale: L
           </nav>
           <div className="flex items-center gap-2">
             <LanguageToggle locale={locale} />
+            <StaffLogin locale={locale} />
             {call ? (
               <a href={call} className="hidden sm:inline-flex btn-secondary px-3 py-2 text-sm" aria-label={m.call}>
                 {m.call}
@@ -79,6 +81,9 @@ export function Header({ settings, locale }: { settings: SiteSettings; locale: L
               <Link href="/consultation" className="btn-primary mt-2" onClick={() => setOpen(false)}>
                 {m.book}
               </Link>
+              <div className="mt-3 border-t border-line pt-3">
+                <StaffLogin locale={locale} />
+              </div>
             </nav>
           </div>
         ) : null}
